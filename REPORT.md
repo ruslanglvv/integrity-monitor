@@ -69,3 +69,5 @@ The proof of concept detected all three simulated file changes and returned zero
 3. Run `node --test monitor.test.mjs` and show the pass count.
 
 **Public source repository** [GitHub — integrity-monitor](https://github.com/ruslanglvv/integrity-monitor)
+
+**Demo video** [Watch the 45-second demonstration on GitHub](https://github.com/ruslanglvv/integrity-monitor/blob/main/Integrity%20Monitor%20Demo.mp4)

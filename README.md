@@ -4,6 +4,8 @@ A Security Engineering proof of concept for the Network and Cyber Security group
 
 ## Run the demo
 
+[Watch the 45-second demo](Integrity%20Monitor%20Demo.mp4) or reproduce it locally.
+
 From this folder:
 
 ```sh
