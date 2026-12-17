@@ -1,0 +1,32 @@
+#!/bin/sh
+# Minimal service wrapper for the integrity agent (the testbed has no systemd).
+PIDFILE=/run/imon/agent.pid
+LOG=/var/log/imon/agent.log
+
+running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
+
+case "${1:-status}" in
+  start)
+    if running; then echo "imon agent already running (pid $(cat $PIDFILE))"; exit 0; fi
+    nohup imon agent \
+      --baseline /var/lib/imon/baseline.json \
+      --pubkey /var/lib/imon/admin.pub \
+      --webhook-secret-file /run/imon/webhook.secret \
+      --webhook http://console:8080/api/events \
+      >> "$LOG" 2>&1 &
+    echo $! > "$PIDFILE"
+    echo "imon agent started (pid $!)"
+    ;;
+  stop)
+    if running; then kill -TERM "$(cat "$PIDFILE")"; sleep 1; rm -f "$PIDFILE"; echo "imon agent stopped"; else echo "imon agent not running"; fi
+    ;;
+  restart)
+    "$0" stop; "$0" start
+    ;;
+  status)
+    if running; then echo "imon agent running (pid $(cat $PIDFILE))"; else echo "imon agent not running"; exit 3; fi
+    ;;
+  *)
+    echo "usage: imon-service start|stop|restart|status"; exit 2
+    ;;
+esac

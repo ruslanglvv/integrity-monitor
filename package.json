@@ -1,0 +1,16 @@
+{
+  "name": "integrity-monitor",
+  "version": "2.0.0",
+  "description": "Real-time file integrity monitor with a signed baseline, metadata tracking, auditd attribution and security alerting.",
+  "type": "module",
+  "bin": {
+    "imon": "bin/imon.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "console": "node console/server.mjs"
+  }
+}

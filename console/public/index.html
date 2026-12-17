@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Integrity Console</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="favicon.svg" alt="" width="22" height="22">
+      <span>Integrity Console</span>
+    </div>
+    <div class="live" id="live"><span class="dot"></span><span id="live-text">connecting</span></div>
+  </header>
+
+  <main>
+    <section class="agents" id="agents" aria-label="Monitored hosts"></section>
+
+    <section class="summary" aria-label="Alert counts">
+      <button class="count" data-filter="all"><span class="n" id="n-all">0</span><span>all alerts</span></button>
+      <button class="count critical" data-filter="critical"><span class="n" id="n-critical">0</span><span>critical</span></button>
+      <button class="count high" data-filter="high"><span class="n" id="n-high">0</span><span>high</span></button>
+      <button class="count medium" data-filter="medium"><span class="n" id="n-medium">0</span><span>medium</span></button>
+      <button class="count low" data-filter="low"><span class="n" id="n-low">0</span><span>low / info</span></button>
+      <label class="toggle"><input type="checkbox" id="hide-acked"> hide acknowledged</label>
+    </section>
+
+    <section class="feed" id="feed" aria-live="polite"></section>
+    <p class="empty" id="empty">No alerts yet. Changes on monitored hosts appear here within a second.</p>
+  </main>
+
+  <template id="alert-template">
+    <article class="alert">
+      <div class="rail"></div>
+      <div class="body">
+        <div class="head">
+          <span class="sev"></span>
+          <span class="type"></span>
+          <span class="host"></span>
+          <time></time>
+        </div>
+        <h3 class="title"></h3>
+        <dl class="facts"></dl>
+        <div class="diff"></div>
+        <div class="foot">
+          <div class="tags"></div>
+          <button class="ack">Acknowledge</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

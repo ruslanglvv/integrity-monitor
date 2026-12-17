@@ -1,0 +1,11 @@
+node_modules/
+*.log
+testbed/.env
+*.key
+*.pub
+!**/public/**
+baseline.json
+proposal.json
+*.jsonl
+.DS_Store
+coverage/

@@ -1,0 +1,69 @@
+# Isolated testbed: one monitored server, one attacker, the alert console and an
+# offline administrator signing station. Start it with ./testbed.sh up
+name: imon-testbed
+
+x-build: &build
+  context: ..
+  dockerfile: testbed/Dockerfile
+
+services:
+  console:
+    build: { <<: *build, target: console }
+    image: imon-testbed/console
+    environment:
+      IMON_WEBHOOK_SECRET: ${IMON_WEBHOOK_SECRET:?run ./testbed.sh up to generate testbed/.env}
+      SILENCE_FACTOR: "3"
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - console-data:/data
+    networks:
+      testbed: { ipv4_address: 172.30.0.5 }
+
+  target:
+    build: { <<: *build, target: target }
+    image: imon-testbed/target
+    hostname: web01
+    # auditd needs the audit netlink socket, which is only usable from the
+    # initial PID namespace with full privileges. Testbed use only.
+    privileged: true
+    pid: host
+    environment:
+      IMON_WEBHOOK_SECRET: ${IMON_WEBHOOK_SECRET}
+    volumes:
+      - imon-state:/var/lib/imon
+    depends_on: [console]
+    networks:
+      testbed: { ipv4_address: 172.30.0.10 }
+
+  attacker:
+    build: { <<: *build, target: attacker }
+    image: imon-testbed/attacker
+    hostname: kali
+    networks:
+      testbed: { ipv4_address: 172.30.0.20 }
+
+  # Offline signing station: the private key lives only in the admin-keys
+  # volume, which is never mounted into the monitored server.
+  admin:
+    build: { <<: *build, target: admin }
+    image: imon-testbed/admin
+    profiles: [tools]
+    environment:
+      IMON_KEY_PASSPHRASE: ${IMON_KEY_PASSPHRASE}
+      IMON_APPROVER: security-admin
+    volumes:
+      - admin-keys:/keys
+      - imon-state:/var/lib/imon
+    network_mode: none
+
+volumes:
+  console-data:
+  imon-state:
+  admin-keys:
+
+networks:
+  testbed:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

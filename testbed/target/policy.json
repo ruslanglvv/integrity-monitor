@@ -1,0 +1,49 @@
+{
+  "paths": [
+    "/etc",
+    "/root/.ssh",
+    "/home/deploy/.ssh",
+    "/home/alice/.ssh",
+    "/usr/local/bin",
+    "/usr/local/sbin",
+    "/var/www/html"
+  ],
+  "exclude": [
+    "/etc/hostname",
+    "/etc/hosts",
+    "/etc/resolv.conf",
+    "/etc/mtab",
+    "/etc/ld.so.cache",
+    "/etc/.pwd.lock",
+    "/etc/**/*.swp"
+  ],
+  "rescanSeconds": 120,
+  "debounceMs": 300,
+  "rules": [
+    { "match": "/root/.ssh/**", "severity": "critical", "tags": ["T1098.004"], "description": "root SSH authorized keys (persistence)" },
+    { "match": "/home/*/.ssh/**", "severity": "high", "tags": ["T1098.004"], "description": "user SSH authorized keys (persistence)" },
+    { "match": "/etc/sudoers", "severity": "critical", "tags": ["T1548.003"], "description": "sudo rules (privilege escalation)" },
+    { "match": "/etc/sudoers.d/**", "severity": "critical", "tags": ["T1548.003"], "description": "sudo rules (privilege escalation)" },
+    { "match": "/etc/passwd", "severity": "critical", "tags": ["T1136.001"], "description": "local account database" },
+    { "match": "/etc/shadow", "severity": "critical", "tags": ["T1003.008"], "description": "password hashes" },
+    { "match": "/etc/group", "severity": "high", "tags": ["T1098"], "description": "group membership" },
+    { "match": "/etc/gshadow", "severity": "high", "tags": ["T1098"], "description": "group membership" },
+    { "match": "/etc/crontab", "severity": "high", "tags": ["T1053.003"], "description": "scheduled tasks (persistence)" },
+    { "match": "/etc/cron*/**", "severity": "high", "tags": ["T1053.003"], "description": "scheduled tasks (persistence)" },
+    { "match": "/etc/systemd/**", "severity": "high", "tags": ["T1543.002"], "description": "systemd services (persistence)" },
+    { "match": "/etc/ld.so.preload", "severity": "critical", "tags": ["T1574.006"], "description": "dynamic linker preload (hijacking)" },
+    { "match": "/etc/pam.d/**", "severity": "critical", "tags": ["T1556.003"], "description": "authentication modules" },
+    { "match": "/etc/ssh/**", "severity": "high", "tags": ["T1098"], "description": "SSH server configuration" },
+    { "match": "/etc/profile", "severity": "high", "tags": ["T1546.004"], "description": "login shell scripts (persistence)" },
+    { "match": "/etc/profile.d/**", "severity": "high", "tags": ["T1546.004"], "description": "login shell scripts (persistence)" },
+    { "match": "/etc/bash.bashrc", "severity": "high", "tags": ["T1546.004"], "description": "login shell scripts (persistence)" },
+    { "match": "/usr/local/bin/**", "severity": "high", "tags": ["T1036"], "description": "locally installed executables" },
+    { "match": "/usr/local/sbin/**", "severity": "high", "tags": ["T1036"], "description": "locally installed executables" },
+    { "match": "/var/www/html/**", "on": ["added", "content", "type"], "severity": "high", "tags": ["T1505.003"], "description": "web root content (possible web shell)" }
+  ],
+  "alerts": {
+    "webhook": "http://console:8080/api/events",
+    "jsonl": "/var/log/imon/alerts.jsonl",
+    "heartbeatSeconds": 10
+  }
+}

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit:
+    name: Unit and integration tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test --test-reporter=spec test/*.test.mjs
+
+  testbed:
+    name: End-to-end attack run in the testbed
+    runs-on: ubuntu-latest
+    # The GitHub runner is Linux with a working audit subsystem, so the full
+    # detection-and-attribution chain is exercised, not just the unit tests.
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the testbed
+        working-directory: testbed
+        run: |
+          ./testbed.sh up
+      - name: Wait for the agent to come online
+        working-directory: testbed
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8080/api/agents | grep -q '"state":"online"'; then
+              echo "agent online"; exit 0
+            fi
+            sleep 2
+          done
+          echo "agent did not come online"; docker compose --env-file .env logs target; exit 1
+      - name: Run the attack scenarios
+        working-directory: testbed
+        env:
+          PACE: '3'
+        run: ./testbed.sh attack
+      - name: Assert every expected detection fired
+        working-directory: testbed
+        run: node ../test/testbed-assert.mjs
+      - name: Verify the signature chain and the alert log
+        working-directory: testbed
+        run: ./testbed.sh verify
+      - name: Dump logs on failure
+        if: failure()
+        working-directory: testbed
+        run: docker compose --env-file .env logs
